@@ -12,28 +12,173 @@ BOARD_SIZE = 450
 
 def choose_difficulty(screen):
     """Show the start screen and return "easy", "medium", or "hard". Return None if the window closes."""
-    # TODO: Draw the title and the three difficulty buttons.
-    # TODO: Wait for a button click in the event loop and return the selected difficulty.
-    pass
+   buttons = [
+        ("Easy", p.Rect(80, 350, 130, 60)),
+        ("Medium", p.Rect(235, 350, 130, 60)),
+        ("Hard", p.Rect(390, 350, 130, 60))
+    ]
+
+    while True:
+        screen.fill(WHITE)
+
+        draw_text("Sudoku", font, BLACK, 300, 180)
+        draw_text("Choose a Difficulty", button_font, BLACK, 300, 280)
+
+        for label, rectangle in buttons:
+            draw_button(label, rectangle)
+
+        p.display.flip()
+
+        for event in p.event.get():
+            if event.type == p.QUIT:
+                return None
+
+            if event.type == p.MOUSEBUTTONDOWN:
+                for label, rectangle in buttons:
+                    if rectangle.collidepoint(event.pos):
+                        return label.lower()
+
+        clock.tick(60)
 
 
 def play_game(screen, board):
+    buttons = [
+        ("Reset", p.Rect(60, 620, 130, 50)),
+        ("Restart", p.Rect(235, 620, 130, 50)),
+        ("Exit", p.Rect(410, 620, 130, 50))
+    ]
+
+    row, col = 0, 0
+    board.select(row, col)
+
+    while True:
+        screen.fill(WHITE)
+
+        board.draw()
+
+        for label, rectangle in buttons:
+            draw_button(label, rectangle)
+
+        draw_text("Click a cell and enter 1-9", small_font, BLACK, 300, 590)
+
+        p.display.flip()
+
+        for event in p.event.get():
+
+            if event.type == p.QUIT:
+                return None
+
+            if event.type == p.MOUSEBUTTONDOWN:
+
+                clicked_cell = board.click(*event.pos)
+
+                if clicked_cell is not None:
+                    row, col = clicked_cell
+                    board.select(row, col)
+
+                for label, rectangle in buttons:
+                    if rectangle.collidepoint(event.pos):
+
+                        if label == "Reset":
+                            board.reset_to_original()
+
+                        elif label == "Restart":
+                            return "restart"
+
+                        elif label == "Exit":
+                            return None
+
+            if event.type == p.KEYDOWN:
+
+                if board.selected is not None:
+                    row, col = board.selected
+
+                    if event.key in (
+                        p.K_1, p.K_2, p.K_3,
+                        p.K_4, p.K_5, p.K_6,
+                        p.K_7, p.K_8, p.K_9
+                    ):
+                        board.sketch(int(event.unicode))
+
+                    elif event.key == p.K_RETURN:
+                        selected_cell = board.board[row][col]
+
+                        if selected_cell.sketched_value != 0:
+                            board.place_number(selected_cell.sketched_value)
+
+                            if board.is_full():
+                                if board.check_board():
+                                    return "win"
+                                else:
+                                    return "lose"
+
+                    elif event.key in (p.K_BACKSPACE, p.K_DELETE):
+                        board.clear()
+
+                    elif event.key == p.K_UP and row > 0:
+                        row -= 1
+                        board.select(row, col)
+
+                    elif event.key == p.K_DOWN and row < 8:
+                        row += 1
+                        board.select(row, col)
+
+                    elif event.key == p.K_LEFT and col > 0:
+                        col -= 1
+                        board.select(row, col)
+
+                    elif event.key == p.K_RIGHT and col < 8:
+                        col += 1
+                        board.select(row, col)
+
+        clock.tick(60)
     """Run one game. Return "win" or "lose" when the board is full, "restart" on Restart, or None on exit."""
-    # TODO: Each frame, call board.draw(), draw the Reset, Restart, and Exit buttons, then refresh the screen.
-    # TODO: On a board click, call board.click(x, y). If it returns a row and column, pass them to board.select(row, col).
-    # TODO: Use the arrow keys to move the selection. Keep both the row and column between 0 and 8.
-    # TODO: When the player presses a number key from 1 to 9, call board.sketch(value).
-    # TODO: On Enter, read the selected cell's sketched_value. If it is nonzero, pass it to board.place_number().
-    # TODO: After placing a number, call board.is_full(). If the board is full, return "win" if board.check_board() is true or "lose" otherwise.
-    # TODO: On Reset, call board.reset_to_original() and continue the current game.
-    # TODO: On Restart, return "restart". On Exit or window close, return None.
-    pass
+
+
 
 
 def show_result(screen, result):
+    if result == "win":
+        message = "Congratulations! You Won!"
+    else:
+        message = "Game Over! Incorrect Board"
+
+    buttons = [
+        ("Restart", p.Rect(150, 420, 130, 60)),
+        ("Exit", p.Rect(320, 420, 130, 60))
+    ]
+
+    while True:
+        screen.fill(WHITE)
+
+        draw_text(message, button_font, BLACK, 300, 280)
+        draw_text("What would you like to do?", small_font, BLACK, 300, 350)
+
+        for label, rectangle in buttons:
+            draw_button(label, rectangle)
+
+        p.display.flip()
+
+        for event in p.event.get():
+
+            if event.type == p.QUIT:
+                return None
+
+            if event.type == p.MOUSEBUTTONDOWN:
+                for label, rectangle in buttons:
+                    if rectangle.collidepoint(event.pos):
+
+                        if label == "Restart":
+                            return "restart"
+
+                        elif label == "Exit":
+                            return None
+
+        clock.tick(60)
+
     """Show the win or loss screen. Return "restart" if the player chooses to play again, or None on exit."""
     # TODO: Draw the screen for "win" or "lose", then wait for a button click or the window to close.
-    pass
+    
 
 
 def main():
