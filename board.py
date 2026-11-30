@@ -99,7 +99,6 @@ class Board:
     # in self.board to make the digital chessboard consistent
     # with the screen.
     # SAANVI I NEED YOU
-
     def update(self, value):
         if self.selected is not None:
             row, col = self.selected
@@ -109,16 +108,14 @@ class Board:
     # Press Enter to input sketch number
     # SAANVI I NEED YOU
 
-
-
-
     def place_number(self, value):
         if self.selected is not None:
             row, col = self.selected
             if self.original_board[row][col] == 0:
                 self.cells[row][col].set_cell_value(value)
                 self.update(value)
-        # Clear input Sketch
+
+    # Clear input Sketch
     def clear(self):
         if self.selected is not None:
             row, col = self.selected
