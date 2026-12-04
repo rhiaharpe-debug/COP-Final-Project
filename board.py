@@ -1,7 +1,7 @@
 
 import pygame as p
 from cell import Cell
-
+from sudoku_generator import generate_sudoku
 
 class Board:
     def __init__(self, width, height, screen, difficulty):
@@ -21,11 +21,9 @@ class Board:
 
         self.selected = None
 
-        # Temporary empty board
-        self.board = [
-            [0 for col in range(9)]
-            for row in range(9)
-        ]
+        # Empty board
+        blanks = {"easy": 30, "medium": 40, "hard": 50}
+        self.board = generate_sudoku(9, blanks[difficulty])
 
         # Save original board
         self.original_board = [
@@ -117,10 +115,7 @@ class Board:
 
     # Clear input Sketch
     def clear(self):
-        if self.selected is not None:
-            row, col = self.selected
-            self.cells[row][col].set_sketched_value(0)
-        pass
+        self.place_number(0)
 
     # Restart the original game
     def reset_to_original(self):
@@ -144,16 +139,7 @@ class Board:
 
     # Return False if cell is empty
     def is_full(self):
-        if self.selected is None:
-            return
-
-        row, col = self.selected
-
-        if self.original_board[row][col] != 0:
-            return
-
-        self.cells[row][col].set_cell_value(0)
-        self.update(0)
+        return self.find_empty() is None
 
     # Final check of answers weather input is correct or not
     def check_board(self):

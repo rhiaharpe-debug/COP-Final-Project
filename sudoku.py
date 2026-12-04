@@ -9,18 +9,29 @@ from board import Board
 WINDOW_SIZE = (600, 750)
 BOARD_SIZE = 450
 
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+
+def draw_text(message, text_font, color, x, y):
+    screen = p.display.get_surface()
+    text = text_font.render(message, True, color)
+    screen.blit(text, text.get_rect(center=(x,y)))
+
+def draw_button(label, rectangle):
+    screen = p.display.get_surface()
+    p.draw.rect(screen, (225, 235, 250), rectangle, border_radius=8)
+    p.draw.rect(screen, BLACK, rectangle, width=2, border_radius=8)
+    draw_text(label, button_font, BLACK, *rectangle.center)
 
 def choose_difficulty(screen):
     """Show the start screen and return "easy", "medium", or "hard". Return None if the window closes."""
-   buttons = [
+    buttons = [
         ("Easy", p.Rect(80, 350, 130, 60)),
         ("Medium", p.Rect(235, 350, 130, 60)),
         ("Hard", p.Rect(390, 350, 130, 60))
     ]
-
     while True:
         screen.fill(WHITE)
-
         draw_text("Sudoku", font, BLACK, 300, 180)
         draw_text("Choose a Difficulty", button_font, BLACK, 300, 280)
 
@@ -81,6 +92,7 @@ def play_game(screen, board):
 
                         if label == "Reset":
                             board.reset_to_original()
+                            board.select(0,0)
 
                         elif label == "Restart":
                             return "restart"
@@ -100,17 +112,16 @@ def play_game(screen, board):
                     ):
                         board.sketch(int(event.unicode))
 
-                    elif event.key == p.K_RETURN:
-                        selected_cell = board.board[row][col]
+                    cell = board.cells[row][col]
 
-                        if selected_cell.sketched_value != 0:
-                            board.place_number(selected_cell.sketched_value)
+                    if event.unicode in tuple("123456789") and cell.value == 0:
+                        board.sketch(int(event.unicode))
+                    elif event.key in (p.K_RETURN, p.K_KP_ENTER):
+                        if cell.sketched_value != 0:
+                            board.place_number(cell.sketched_value)
 
                             if board.is_full():
-                                if board.check_board():
-                                    return "win"
-                                else:
-                                    return "lose"
+                                return "win" if board.check_board() else "lose"
 
                     elif event.key in (p.K_BACKSPACE, p.K_DELETE):
                         board.clear()
@@ -184,6 +195,13 @@ def show_result(screen, result):
 def main():
     """Set up the window, let the player choose a difficulty, run the game, and show the result when the board is full."""
     p.init()
+
+    global font, button_font, small_font, clock
+    font = p.font.Font(None, 72)
+    button_font = p.font.Font(None, 32)
+    small_font = p.font.Font(None, 24)
+    clock = p.time.Clock()
+
     screen = p.display.set_mode(WINDOW_SIZE)
     p.display.set_caption("Sudoku")
 
@@ -203,6 +221,7 @@ def main():
             break
 
     p.quit()
+
 
 
 if __name__ == "__main__":
