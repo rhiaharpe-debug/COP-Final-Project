@@ -144,7 +144,16 @@ class Board:
 
     # Return False if cell is empty
     def is_full(self):
-        return self.selected is None
+        if self.selected is None:
+            return
+
+        row, col = self.selected
+
+        if self.original_board[row][col] != 0:
+            return
+
+        self.cells[row][col].set_cell_value(0)
+        self.update(0)
 
     # Final check of answers weather input is correct or not
     def check_board(self):
