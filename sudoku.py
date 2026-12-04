@@ -70,7 +70,12 @@ def play_game(screen, board):
         for label, rectangle in buttons:
             draw_button(label, rectangle)
 
-        draw_text("Click a cell and enter 1-9", small_font, BLACK, 300, 590)
+        center_x = screen.get_width() // 2
+
+        draw_text("1-9 to add or remove a note", small_font, BLACK,
+                  center_x, board.y - 65)
+        draw_text("Enter confirms the blue note  |  Delete clears the cell", small_font,
+                  BLACK, center_x, board.y - 35)
 
         p.display.flip()
 
@@ -104,13 +109,6 @@ def play_game(screen, board):
 
                 if board.selected is not None:
                     row, col = board.selected
-
-                    if event.key in (
-                        p.K_1, p.K_2, p.K_3,
-                        p.K_4, p.K_5, p.K_6,
-                        p.K_7, p.K_8, p.K_9
-                    ):
-                        board.sketch(int(event.unicode))
 
                     cell = board.cells[row][col]
 
