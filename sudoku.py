@@ -108,7 +108,7 @@ def play_game(screen, board):
             if conflicts:
                 message = f"Orange dots mark conflicting entries ({len(conflicts)})"
             else:
-                message = "No conflicts so far. Fill the remaining blanks."
+                message = " No conflicts so far. Fill the remaining blanks."
 
             draw_text(message, small_font, orange,
                       screen.get_width() // 2, board.y - 105)
