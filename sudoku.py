@@ -51,6 +51,33 @@ def choose_difficulty(screen):
 
         clock.tick(60)
 
+def find_conflicts(board):
+    grid = board.board
+    conflicts = []
+
+    for row in range(9):
+        for col in range(9):
+            value = grid[row][col]
+
+            if value == 0 or board.original_board[row][col] != 0:
+                continue
+
+            column = [grid[r][col] for r in range(9)]
+
+            top = (row // 3) * 3
+            left = (col // 3) * 3
+            box = [
+                grid[r][c]
+                for r in range(top, top + 3)
+                for c in range(left, left + 3)
+            ]
+
+            if (grid[row].count(value) > 1
+                    or column.count(value) > 1
+                    or box.count(value) > 1):
+                conflicts.append((row, col))
+
+    return conflicts
 
 def play_game(screen, board):
     buttons = [
@@ -61,11 +88,30 @@ def play_game(screen, board):
 
     row, col = 0, 0
     board.select(row, col)
+    reviewing = False
 
     while True:
         screen.fill(WHITE)
 
         board.draw()
+
+        if reviewing:
+            conflicts = find_conflicts(board)
+            orange = (195, 75, 10)
+            size = board.cell_size
+
+            for r, c in conflicts:
+                x = board.x + (c + 1) * size - 10
+                y = board.y + r * size + 10
+                p.draw.circle(screen, orange, (x, y), 4)
+
+            if conflicts:
+                message = f"Orange dots mark conflicting entries ({len(conflicts)})"
+            else:
+                message = "No conflicts so far. Fill the remaining blanks."
+
+            draw_text(message, small_font, orange,
+                      screen.get_width() // 2, board.y - 105)
 
         for label, rectangle in buttons:
             draw_button(label, rectangle)
@@ -98,6 +144,7 @@ def play_game(screen, board):
                         if label == "Reset":
                             board.reset_to_original()
                             board.select(0,0)
+                            reviewing = False
 
                         elif label == "Restart":
                             return "restart"
@@ -119,7 +166,19 @@ def play_game(screen, board):
                             board.place_number(cell.sketched_value)
 
                             if board.is_full():
-                                return "win" if board.check_board() else "lose"
+                                if board.check_board():
+                                    return "win"
+                                if not reviewing:
+                                    action = show_result(screen, "lose")
+
+                                    if action != "review":
+                                        return action
+
+                                reviewing = True
+
+                                conflicts = find_conflicts(board)
+                                if conflicts:
+                                    board.select(*conflicts[0])
 
                     elif event.key in (p.K_BACKSPACE, p.K_DELETE):
                         board.clear()
@@ -149,14 +208,21 @@ def play_game(screen, board):
 def show_result(screen, result):
     if result == "win":
         message = "Congratulations! You Won!"
+
     else:
         message = "Game Over! Incorrect Board"
 
-    buttons = [
-        ("Restart", p.Rect(150, 420, 130, 60)),
-        ("Exit", p.Rect(320, 420, 130, 60))
-    ]
-
+    if result == "lose":
+        buttons = [
+            ("Review",p.Rect(65, 420, 130, 60)),
+            ("Restart",p.Rect(235, 420, 130, 60)),
+            ("Exit",p.Rect(405, 420, 130, 60))
+        ]
+    else:
+        buttons = [
+            ("Restart", p.Rect(150, 420, 130, 60)),
+            ("Exit",p.Rect(320, 420, 130, 60))
+        ]
     while True:
         screen.fill(WHITE)
 
@@ -176,12 +242,9 @@ def show_result(screen, result):
             if event.type == p.MOUSEBUTTONDOWN:
                 for label, rectangle in buttons:
                     if rectangle.collidepoint(event.pos):
-
-                        if label == "Restart":
-                            return "restart"
-
-                        elif label == "Exit":
+                        if label == "Exit":
                             return None
+                    return label.lower()
 
         clock.tick(60)
 
